@@ -6,7 +6,6 @@
 {"id":12,"name":"myORLEN sp. z o.o.","code":"PL-79P","phone":"+48225151515","email":"cng@myorlen.pl","website":"http:\/\/www.myorlen.pl","short_name":"myORLEN sp. z o.o.","type":1,"country":"pl"},
 {"id":13,"name":"MILMET sp\u00f3\u0142ka z ograniczon\u0105 odpowiedzialno\u015bci\u0105.","code":"PL-K36","phone":"+48605219461","email":"piotr.siudej@cngvitall.pl","short_name":"MILMET sp. z o.o.","type":1,"country":"pl"},
 {"id":14,"name":"GreenGoo Sp\u00f3\u0142ka z ograniczon\u0105 odpowiedzialno\u015bci\u0105","code":"PL-RJE","phone":"800802801","email":"info@greengoo.eu","website":"http:\/\/www.greengoo.eu","short_name":"GreenGoo Sp. z o. o.","type":1,"country":"pl"},
-{"id":17,"name":"MIASTO STO\u0141ECZNE WARSZAWA","code":"PL-HKN","phone":"+48225698117","email":"ztm@ztm.waw.pl","website":"http:\/\/www.ztm.waw.pl","short_name":"ZTM","type":1,"country":"pl"},
 {"id":21,"name":"Gmina Miasto Ostr\u00f3w Wielkopolski","code":"PL-X2P","phone":"62 58-22-207","email":"mspizewska@umostrow.pl","type":1,"country":"pl"},
 {"id":23,"name":"Przedsi\u0119biorstwo Gospodarki Komunalnej w \u015aremie Sp. z o.o.","code":"PL-W5W","phone":"+48612828241","email":"mateuszewo@pgk.srem.pl","website":"http:\/\/www.pgk.srem.pl\/","short_name":"PGK w \u015aremie Sp. z o.o.","type":1,"country":"pl"},
 {"id":27,"name":"Elocity Sp. z o.o.","code":"PL-JMG","phone":"+48222907992","email":"kontakt@elo.city","website":"http:\/\/elo.city","short_name":"Elocity","type":1,"country":"pl"},
@@ -121,7 +120,6 @@
 {"id":294,"name":"Lellek Sp.zo.o Oddzia\u0142 w Tarnowskich G\u00f3rach","code":"PL-6EB","phone":"+48321110500","website":"https:\/\/skoda.tarnowskiegory.lellek.pl\/","type":1,"country":"pl"},
 {"id":295,"name":"Zak\u0142ad Inzynierii Miejskiej w \u0141aziskach G\u00f3rnych","code":"PL-WB1","phone":"+48322244850","email":"sekretariat@zim-laziskagorne.pl","website":"http:\/\/zim-laziskagorne.pl","short_name":"ZIM\u0141G","type":1,"country":"pl"},
 {"id":296,"name":"Zak\u0142ad Us\u0142ugowo Produkcyjny Las\u00f3w Pa\u0144stwowych w \u0141odzi","code":"PL-C41","phone":"+48426322647","email":"zup@lodz.lasy.gov.pl","website":"https:\/\/zup.lodz.lasy.gov.pl\/","type":1,"country":"pl"},
-{"id":297,"name":"DPD Polska sp. z o.o.","code":"PL-DJU","phone":"+48-502-777-445","email":"ptrojanowski1@dpd.com.pl","type":1,"country":"pl"},
 {"id":298,"name":"AUTOWEBER Sp. z o.o.","code":"PL-RZM","phone":"+48438243030","email":"info@autoweber.pl","website":"http:\/\/www.autoweber.pl","type":1,"country":"pl"},
 {"id":299,"name":"BL MEDICA sp. z o.o. sp.k.","code":"PL-6FB","phone":"+48913500140","email":"biuro@blenergia.pl","website":"http:\/\/blenergia.pl","short_name":"BL","type":1,"country":"pl"},
 {"id":303,"name":"AUTO-GAZDA MM SP\u00d3\u0141KA Z OGRANICZON\u0104 ODPOWIEDZIALNO\u015aCI\u0104","code":"PL-8M2","phone":"+48326614000","email":"kontakt@skoda.auto-gazda.pl","website":"https:\/\/www.auto-gazda.pl","short_name":"ASO VW I SKODA RYBNIK","type":1,"country":"pl"},
@@ -512,4 +510,5 @@
 {"id":2090,"name":"GreenFlux Assets B.V.","code":"PL-GFX","phone":"+31681681888","email":"roaming@greenflux.com","website":"https:\/\/www.greenflux.com\/","type":1,"country":"nl"},
 {"id":2092,"name":"GMINA KOLONOWSKIE","code":"PL-NE6","phone":"+48-774-611-140","email":"umig@kolonowskie.pl","website":"http:\/\/www.kolonowskie.pl","short_name":"GK","type":1,"country":"pl"},
 {"id":2097,"name":"FINEGIA SP. Z O.O.","code":"PL-6PG","phone":"+48601771377","email":"BIURO@FINEGIA.PL","short_name":"FINEGIA","type":1,"country":"pl"},
-{"id":2100,"name":"WIELOSPECJALISTYCZNY ZESP\u00d3\u0141 OPIEKI ZDROWOTNEJ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","code":"PL-KZC","phone":"+48757380000","email":"sekretariat@szpitalboleslawiec.pl","website":"https:\/\/szpitalboleslawiec.pl\/","short_name":"WIELOSPECJALISTYCZNY ZOZ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","type":1,"country":"pl"}], "generated":"2026-12-14T09:20:03+01:00"}
+{"id":2100,"name":"WIELOSPECJALISTYCZNY ZESP\u00d3\u0141 OPIEKI ZDROWOTNEJ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","code":"PL-KZC","phone":"+48757380000","email":"sekretariat@szpitalboleslawiec.pl","website":"https:\/\/szpitalboleslawiec.pl\/","short_name":"WIELOSPECJALISTYCZNY ZOZ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","type":1,"country":"pl"},
+{"id":2103,"name":"OVERCOME Sp. z o.o.","code":"PL-QBW","phone":"+48222907992","email":"support@elo.city","type":1,"country":"pl"}], "generated":"2026-12-15T06:45:03+01:00"}
