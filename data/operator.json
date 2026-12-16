@@ -124,7 +124,7 @@
 {"id":299,"name":"BL MEDICA sp. z o.o. sp.k.","code":"PL-6FB","phone":"+48913500140","email":"biuro@blenergia.pl","website":"http:\/\/blenergia.pl","short_name":"BL","type":1,"country":"pl"},
 {"id":303,"name":"AUTO-GAZDA MM SP\u00d3\u0141KA Z OGRANICZON\u0104 ODPOWIEDZIALNO\u015aCI\u0104","code":"PL-8M2","phone":"+48326614000","email":"kontakt@skoda.auto-gazda.pl","website":"https:\/\/www.auto-gazda.pl","short_name":"ASO VW I SKODA RYBNIK","type":1,"country":"pl"},
 {"id":304,"name":"Przedsi\u0119biorstwo Produkcyjno Handlowo Us\u0142ugowe,,Rozdro\u017ce'' S.C","code":"PL-DJG","phone":"+48601563971","email":"biuro@rozdroze.com.pl","short_name":"PPHU,,Rozdro\u017ce''S.C","type":1,"country":"pl"},
-{"id":307,"name":"GALERIA HANDLOWA GRUNWALDZKA","code":"PL-36Y","phone":"+48-509922102","email":"krobud@wp.pl","short_name":"GRUNWALDZKA 15","type":3,"country":"pl"},
+{"id":307,"name":"\"KROBUD\" FIRMA BUDOWLANA MARIAN KROWIAK","code":"PL-36Y","phone":"+48509922102","email":"krobud@wp.pl","short_name":"KROBUD","type":3,"country":"pl"},
 {"id":308,"name":"Puluttech Adam Pulut","code":"PL-UJX","phone":"+48606679917","email":"adam.pulut@wp.pl","short_name":"Puluttech","type":1,"country":"pl"},
 {"id":310,"name":"Firma Tranzit Micha\u0142 Pozna\u0144ski","code":"PL-16A","phone":"+48578080501","email":"tranzit.biuro@gmail.com","short_name":"Firma Tranzit Micha\u0142 Pozna\u0144ski","type":1,"country":"pl"},
 {"id":313,"name":"Complex-Bud Szymon Steuer","code":"PL-9JB","phone":"+48-508-648-015","email":"remontujesz-budujesz@wp.pl","website":"http:\/\/remontujesz-budujesz@wp.pl","type":1,"country":"pl"},
@@ -513,4 +513,5 @@
 {"id":2095,"name":"KAWAK   SP. Z O.O.","code":"PL-NN2","phone":"+48222907992","email":"SUPPORT@ELO.CITY","website":"http:\/\/WWW.ELO.CITY","type":1,"country":"pl"},
 {"id":2097,"name":"FINEGIA SP. Z O.O.","code":"PL-6PG","phone":"+48601771377","email":"BIURO@FINEGIA.PL","short_name":"FINEGIA","type":1,"country":"pl"},
 {"id":2100,"name":"WIELOSPECJALISTYCZNY ZESP\u00d3\u0141 OPIEKI ZDROWOTNEJ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","code":"PL-KZC","phone":"+48757380000","email":"sekretariat@szpitalboleslawiec.pl","website":"https:\/\/szpitalboleslawiec.pl\/","short_name":"WIELOSPECJALISTYCZNY ZOZ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","type":1,"country":"pl"},
-{"id":2103,"name":"OVERCOME Sp. z o.o.","code":"PL-QBW","phone":"+48222907992","email":"support@elo.city","type":1,"country":"pl"}], "generated":"2026-12-16T02:35:03+01:00"}
+{"id":2102,"name":"MQ ENERGY SP\u00d3\u0141KA Z OGRANICZON\u0104 ODPOWIEDZIALNO\u015aCI\u0104","code":"PL-XFC","phone":"+48-518-496-222","email":"info@mq.energy","short_name":"MQ ENERGY SP. Z O.O.","type":3,"country":"pl"},
+{"id":2103,"name":"OVERCOME Sp. z o.o.","code":"PL-QBW","phone":"+48222907992","email":"support@elo.city","type":1,"country":"pl"}], "generated":"2026-12-16T13:55:03+01:00"}
