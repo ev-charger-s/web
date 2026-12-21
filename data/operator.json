@@ -95,7 +95,7 @@
 {"id":240,"name":"G&G Auto Rzesz\u00f3w Sp. z o.o.","code":"PL-GN6","phone":"+48178607000","email":"kontakt.vw@ggautorzeszow.pl","website":"https:\/\/ggautorzeszow.dealer.volkswagen.pl\/osobowe","short_name":"G&G Auto Rzesz\u00f3w","type":1,"country":"pl"},
 {"id":242,"name":"Gmina Cieszan\u00f3w","code":"PL-5RF","phone":"+48166311076","email":"cieszanow@vp.pl","website":"http:\/\/www.cieszanow.pl","type":1,"country":"pl"},
 {"id":246,"name":"Volvo Car P\u0142ock","code":"PL-XUZ","phone":"242679090","email":"serwis@volvocarplock.dealervolvo.pl","website":"https:\/\/volvocarplock.volvocars-partner.pl\/","type":1,"country":"pl"},
-{"id":247,"name":"Drum Polska Hieronim Strapagiel","code":"PL-HSE","phone":"789218337","website":"https:\/\/autoportcalisia.pl\/","type":1,"country":"pl"},
+{"id":247,"name":"Drum Polska Hieronim Strapagiel","code":"PL-HSE","phone":"+48789218337","website":"https:\/\/autoportcalisia.pl\/","type":1,"country":"pl"},
 {"id":250,"name":"Dolno\u015bl\u0105ski Park Innowacji i Nauki SA","code":"PL-YES","phone":"+48717575244","email":"rafal.was@dpin.pl","short_name":"DPIiN","type":1,"country":"pl"},
 {"id":251,"name":"AUTOGALERIA SP Z O O","code":"PL-DYG","phone":"+48242609995","email":"serwis@volvocarplock.dealervolvo.pl","website":"https:\/\/volvocarplock.volvocars-partner.pl\/","short_name":"Volvo Car P\u0142ock","type":1,"country":"pl"},
 {"id":257,"name":"F.H.U. Gab\u0142o Sp.J.","code":"PL-CKX","phone":"+48134200020","email":"salon@gablo.cm.pl","website":"http:\/\/www.gablo.com.pl","short_name":"Gab\u0142o","type":1,"country":"pl"},
@@ -515,4 +515,5 @@
 {"id":2097,"name":"FINEGIA SP. Z O.O.","code":"PL-6PG","phone":"+48601771377","email":"BIURO@FINEGIA.PL","short_name":"FINEGIA","type":1,"country":"pl"},
 {"id":2100,"name":"WIELOSPECJALISTYCZNY ZESP\u00d3\u0141 OPIEKI ZDROWOTNEJ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","code":"PL-KZC","phone":"+48757380000","email":"sekretariat@szpitalboleslawiec.pl","website":"https:\/\/szpitalboleslawiec.pl\/","short_name":"WIELOSPECJALISTYCZNY ZOZ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","type":1,"country":"pl"},
 {"id":2102,"name":"MQ ENERGY SP\u00d3\u0141KA Z OGRANICZON\u0104 ODPOWIEDZIALNO\u015aCI\u0104","code":"PL-XFC","phone":"+48-518-496-222","email":"info@mq.energy","short_name":"MQ ENERGY SP. Z O.O.","type":3,"country":"pl"},
-{"id":2103,"name":"OVERCOME Sp. z o.o.","code":"PL-QBW","phone":"+48222907992","email":"support@elo.city","type":1,"country":"pl"}], "generated":"2026-12-21T08:55:03+01:00"}
+{"id":2103,"name":"OVERCOME Sp. z o.o.","code":"PL-QBW","phone":"+48222907992","email":"support@elo.city","type":1,"country":"pl"},
+{"id":2105,"name":"Octopark sp. z o.o.","code":"PL-S43","phone":"+48723743000","email":"contact@octopark.net","website":"https:\/\/octopark.net","short_name":"Octopark","type":1,"country":"pl"}], "generated":"2026-12-21T19:15:03+01:00"}
