@@ -7,14 +7,6 @@ import { findStation } from '../../db/findStation'
 import type { ChargerStation } from '../../types'
 import type { ClusterItem } from '../../hooks/useCluster'
 
-// Fix default marker icons for Vite
-delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-})
-
 function makeClusterIcon(count: number) {
   const color = count < 10 ? '#16a34a' : count < 50 ? '#d97706' : '#dc2626'
   const size = count < 10 ? 38 : count < 100 ? 46 : 54

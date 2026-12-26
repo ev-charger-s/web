@@ -47,7 +47,7 @@ Zmiany w 5 plikach:
 2. `src/db/dexie.ts` — nowa tabela Dexie
 3. `src/db/sources.ts` — wpis w `COUNTRY_SOURCES`
 4. `src/i18n/index.ts` — klucze `source_<kraj>` i `loading_import_<kraj>` (4 języki)
-5. `.github/workflows/update-<kraj>.yml`
+5. `.github/workflows/update-daily.yml` — dodać źródło do dziennego workflow (aktualizuje też `public/manifest.json`)
 
 ### Tłumaczenia (i18n)
 

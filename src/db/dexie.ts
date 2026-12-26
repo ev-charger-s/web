@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { ChargerStation, EIPADictionary } from '../types'
+import type { ChargerStation, CountrySource, EIPADictionary } from '../types'
 
 export interface DexieStation extends ChargerStation {
   // search fields (lowercased for case-insensitive matching)
@@ -8,21 +8,27 @@ export interface DexieStation extends ChargerStation {
   _search_postal: string
 }
 
-const DB_VERSION = 6
-const EIPA_GENERATED_AT_KEY = 'chargers_generated_at'
+interface MetaEntry {
+  key: string
+  value: unknown
+}
 
-const STORE_SCHEMA = [
-  'id',
-  'pool_id',
-  'source',
-  'operator_id',
-  '_search_city',
-  '_search_street',
-  '_search_postal',
-  '*charging_modes',
-  '*connector_interface_ids',
-  'max_power_kw',
-].join(', ')
+const DB_VERSION = 7
+const EIPA_GENERATED_AT_KEY = 'chargers_generated_at'
+const DICTIONARY_META_KEY = 'dictionary'
+
+// Fallback labels for legacy negative connector IDs from older cached *.db.json files
+const DEFAULT_EXTRA_CONNECTORS: NonNullable<EIPADictionary['connector_interface_extra']> = [
+  { id: -1, name: 'CEE-5',    description: 'CEE 5-pin' },
+  { id: -2, name: 'TESLA-T2', description: 'Tesla Type 2' },
+  { id: -3, name: 'MCS',      description: 'Megawatt Charging System (MCS)' },
+  { id: -4, name: 'TYPE-EF',  description: 'Type E/F (French domestic / Schuko)' },
+  { id: -5, name: 'AUTRE',    description: 'Autre type de prise (IRVE)' },
+  { id: -6, name: 'TYPE-3C',  description: 'IEC 62196 Type 3C (Scame)' },
+  { id: -7, name: 'CCS1',     description: 'CCS/Combo 1 (Type 1 + DC)' },
+]
+
+const STORE_SCHEMA = 'id, *charging_modes, *connector_interface_ids, max_power_kw'
 
 class ChargerDB extends Dexie {
   stations!: Table<DexieStation>
@@ -30,6 +36,7 @@ class ChargerDB extends Dexie {
   irve_stations!: Table<DexieStation>
   ndw_stations!: Table<DexieStation>
   beev_stations!: Table<DexieStation>
+  meta!: Table<MetaEntry, string>
 
   constructor() {
     super('ChargerDB')
@@ -39,29 +46,73 @@ class ChargerDB extends Dexie {
       irve_stations: STORE_SCHEMA,
       ndw_stations: STORE_SCHEMA,
       beev_stations: STORE_SCHEMA,
+      meta: 'key',
     })
   }
 }
 
 export const db = new ChargerDB()
 
-// Module-level dictionary — written once by loadData, extended by each country loader.
-// Concurrent loaders only ever merge into it, never overwrite the whole object,
-// so the lack of a lock is safe in practice.
+// Module-level dictionary — restored from IndexedDB meta store or fetched with eipa.db.json.
 let _dictionary: EIPADictionary | null = null
+let _manifestPromise: Promise<Partial<Record<CountrySource, string>> | null> | null = null
+
+function fetchManifest(): Promise<Partial<Record<CountrySource, string>> | null> {
+  if (!_manifestPromise) {
+    _manifestPromise = fetch(`${import.meta.env.BASE_URL}manifest.json`, { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+  }
+  return _manifestPromise
+}
+
+async function persistDictionary(dict: EIPADictionary | null): Promise<void> {
+  if (!dict) return
+  try {
+    await db.meta.put({ key: DICTIONARY_META_KEY, value: dict })
+  } catch {
+    // Non-fatal if IndexedDB meta write fails
+  }
+}
+
+async function restoreDictionary(): Promise<EIPADictionary | null> {
+  if (_dictionary) return _dictionary
+  try {
+    const entry = await db.meta.get(DICTIONARY_META_KEY)
+    if (entry?.value) {
+      _dictionary = entry.value as EIPADictionary
+      mergeExtraConnectors(DEFAULT_EXTRA_CONNECTORS)
+      return _dictionary
+    }
+  } catch {
+    // Ignore read errors
+  }
+  return null
+}
 
 function toDexieStation(s: ChargerStation): DexieStation {
+  const city = s.city ?? ''
+  const street = s.street ?? ''
+  const postal = s.postal_code ?? ''
   return {
     ...s,
     source: s.source ?? 'pl',
+    pool_id: s.pool_id ?? s.id,
+    operator_id: s.operator_id ?? 0,
+    city,
+    province: s.province ?? '',
+    postal_code: postal,
+    street,
+    street_number: s.street_number ?? '',
+    operator_name: s.operator_name ?? '',
     authentication_methods: s.authentication_methods ?? [],
     payment_methods: s.payment_methods ?? [],
     charging_modes: s.charging_modes ?? [],
     connector_interface_ids: s.connector_interface_ids ?? [],
     connector_names: s.connector_names ?? [],
-    _search_city: (s.city ?? '').toLowerCase(),
-    _search_street: (s.street ?? '').toLowerCase(),
-    _search_postal: (s.postal_code ?? '').toLowerCase(),
+    _search_city: city.toLowerCase(),
+    _search_street: street.toLowerCase(),
+    _search_postal: postal.toLowerCase(),
   }
 }
 
@@ -81,7 +132,8 @@ async function loadSource(opts: {
   } = await res.json()
 
   const storedGeneratedAt = localStorage.getItem(opts.generatedAtKey)
-  if (storedGeneratedAt !== data.generated_at) {
+  const existingCount = await opts.table.count()
+  if (storedGeneratedAt !== data.generated_at || existingCount === 0) {
     await opts.table.clear()
     const total = data.stations.length
     const CHUNK = 500
@@ -92,7 +144,6 @@ async function loadSource(opts: {
     }
     localStorage.setItem(opts.generatedAtKey, data.generated_at)
   } else {
-    // Already up to date — report full progress immediately
     opts.onProgress?.(data.stations.length, data.stations.length)
   }
 
@@ -103,20 +154,27 @@ async function loadSource(opts: {
  * Merge extra connector types from a country db.json into the shared dictionary.
  * Safe to call from concurrent loaders — only adds entries not already present.
  */
-function mergeExtraConnectors(extra: EIPADictionary['connector_interface_extra']) {
-  if (!_dictionary || !extra?.length) return
+function mergeExtraConnectors(extra: EIPADictionary['connector_interface_extra']): boolean {
+  if (!_dictionary || !extra?.length) return false
   const existing = _dictionary.connector_interface_extra ?? []
   const merged = [...existing]
+  let changed = false
   for (const entry of extra) {
-    if (!merged.find((e) => e.id === entry.id)) merged.push(entry)
+    if (!merged.find((e) => e.id === entry.id)) {
+      merged.push(entry)
+      changed = true
+    }
   }
-  _dictionary = { ..._dictionary, connector_interface_extra: merged }
+  if (changed) {
+    _dictionary = { ..._dictionary, connector_interface_extra: merged }
+  }
+  return changed
 }
 
 // ── Generic country loader ────────────────────────────────────────────────────
-// Used by all country loaders except PL (which also handles the main dictionary).
 
 interface CountrySourceOpts {
+  sourceKey: Exclude<CountryFilter, 'all'>
   file: string
   table: Table<DexieStation>
   generatedAtKey: string
@@ -124,9 +182,18 @@ interface CountrySourceOpts {
 }
 
 async function loadCountrySource(opts: CountrySourceOpts): Promise<{ count: number }> {
-  const existingCount = await opts.table.count()
+  const [existingCount, manifest] = await Promise.all([
+    opts.table.count(),
+    fetchManifest(),
+  ])
   const storedAt = localStorage.getItem(opts.generatedAtKey)
-  if (existingCount > 0 && storedAt) {
+  const remoteAt = manifest?.[opts.sourceKey]
+  const isFresh = existingCount > 0 && !!storedAt && (!remoteAt || remoteAt === storedAt)
+
+  if (isFresh) {
+    if (mergeExtraConnectors(DEFAULT_EXTRA_CONNECTORS)) {
+      await persistDictionary(_dictionary)
+    }
     opts.onProgress?.(existingCount, existingCount)
     return { count: existingCount }
   }
@@ -138,7 +205,11 @@ async function loadCountrySource(opts: CountrySourceOpts): Promise<{ count: numb
     onProgress: opts.onProgress,
   })
 
-  mergeExtraConnectors(data.dictionary?.connector_interface_extra)
+  const changedDefault = mergeExtraConnectors(DEFAULT_EXTRA_CONNECTORS)
+  const changedExtra = mergeExtraConnectors(data.dictionary?.connector_interface_extra)
+  if (changedDefault || changedExtra) {
+    await persistDictionary(_dictionary)
+  }
 
   return { count }
 }
@@ -148,9 +219,16 @@ async function loadCountrySource(opts: CountrySourceOpts): Promise<{ count: numb
 export async function loadData(
   onProgress?: (loaded: number, total: number) => void
 ): Promise<{ count: number; dictionary: EIPADictionary }> {
-  const existingCount = await db.stations.count()
+  const [existingCount, manifest] = await Promise.all([
+    db.stations.count(),
+    fetchManifest(),
+    restoreDictionary(),
+  ])
   const storedAt = localStorage.getItem(EIPA_GENERATED_AT_KEY)
-  if (existingCount > 0 && storedAt && _dictionary) {
+  const remoteAt = manifest?.pl
+  const isFresh = existingCount > 0 && !!storedAt && !!_dictionary && (!remoteAt || remoteAt === storedAt)
+
+  if (isFresh && _dictionary) {
     onProgress?.(existingCount, existingCount)
     return { count: existingCount, dictionary: _dictionary }
   }
@@ -164,6 +242,8 @@ export async function loadData(
 
   if (data.dictionary) {
     _dictionary = data.dictionary as EIPADictionary
+    mergeExtraConnectors(DEFAULT_EXTRA_CONNECTORS)
+    await persistDictionary(_dictionary)
   }
 
   return { count, dictionary: _dictionary! }
@@ -171,6 +251,7 @@ export async function loadData(
 
 export function loadBNetzAData(onProgress?: (loaded: number, total: number) => void) {
   return loadCountrySource({
+    sourceKey: 'de',
     file: 'bnetza.db.json',
     table: db.bnetza_stations,
     generatedAtKey: 'bnetza_generated_at',
@@ -180,6 +261,7 @@ export function loadBNetzAData(onProgress?: (loaded: number, total: number) => v
 
 export function loadIRVEData(onProgress?: (loaded: number, total: number) => void) {
   return loadCountrySource({
+    sourceKey: 'fr',
     file: 'irve.db.json',
     table: db.irve_stations,
     generatedAtKey: 'irve_generated_at',
@@ -189,6 +271,7 @@ export function loadIRVEData(onProgress?: (loaded: number, total: number) => voi
 
 export function loadNDWData(onProgress?: (loaded: number, total: number) => void) {
   return loadCountrySource({
+    sourceKey: 'nl',
     file: 'ndw.db.json',
     table: db.ndw_stations,
     generatedAtKey: 'ndw_generated_at',
@@ -198,6 +281,7 @@ export function loadNDWData(onProgress?: (loaded: number, total: number) => void
 
 export function loadBEEVData(onProgress?: (loaded: number, total: number) => void) {
   return loadCountrySource({
+    sourceKey: 'be',
     file: 'beev.db.json',
     table: db.beev_stations,
     generatedAtKey: 'beev_generated_at',
@@ -220,18 +304,29 @@ export interface FilterParams {
 export type CountryFilter = 'pl' | 'de' | 'fr' | 'nl' | 'be' | 'all'
 
 async function queryTable(table: Table<DexieStation>, filters: FilterParams): Promise<DexieStation[]> {
-  let collection = table.toCollection()
+  let results: DexieStation[]
+  let usedModeIndex = false
+  let usedConnectorIndex = false
 
-  // Dexie can only use one index at a time — use the first applicable index,
-  // then filter the second criterion in JavaScript to avoid silently dropping it.
+  // Pick the most selective single Dexie index; call distinct() for multi-entry indexes.
   if (filters.charging_modes && filters.charging_modes.length > 0) {
-    collection = table.where('charging_modes').anyOf(filters.charging_modes)
+    usedModeIndex = true
+    results = await table.where('charging_modes').anyOf(filters.charging_modes).distinct().toArray()
+  } else if (filters.connector_interface_ids && filters.connector_interface_ids.length > 0) {
+    usedConnectorIndex = true
+    results = await table.where('connector_interface_ids').anyOf(filters.connector_interface_ids).distinct().toArray()
+  } else if (filters.min_power_kw !== undefined) {
+    results = await table.where('max_power_kw').aboveOrEqual(filters.min_power_kw).toArray()
+  } else {
+    results = await table.toArray()
   }
 
-  let results = await collection.toArray()
+  if (!usedModeIndex && filters.charging_modes && filters.charging_modes.length > 0) {
+    const modes = new Set(filters.charging_modes)
+    results = results.filter((s) => (s.charging_modes ?? []).some((m) => modes.has(m)))
+  }
 
-  // Apply connector_interface_ids filter in JS (cannot combine two where() calls)
-  if (filters.connector_interface_ids && filters.connector_interface_ids.length > 0) {
+  if (!usedConnectorIndex && filters.connector_interface_ids && filters.connector_interface_ids.length > 0) {
     const ids = new Set(filters.connector_interface_ids)
     results = results.filter((s) => s.connector_interface_ids.some((id) => ids.has(id)))
   }
@@ -247,7 +342,13 @@ async function queryTable(table: Table<DexieStation>, filters: FilterParams): Pr
   }
 
   if (filters.min_power_kw !== undefined) {
-    results = results.filter((s) => s.max_power_kw >= (filters.min_power_kw ?? 0))
+    const minPow = filters.min_power_kw
+    results = results.filter((s) => s.max_power_kw >= minPow)
+  }
+
+  if (filters.max_power_kw !== undefined) {
+    const maxPow = filters.max_power_kw
+    results = results.filter((s) => s.max_power_kw <= maxPow)
   }
 
   return results

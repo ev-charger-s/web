@@ -76,24 +76,24 @@ export type CountrySource = 'pl' | 'de' | 'fr' | 'nl' | 'be'
 
 export interface ChargerStation {
   id: number
-  pool_id: number
+  pool_id?: number
   source: CountrySource
   lat: number
   lng: number
-  city: string
-  province: string
-  postal_code: string
-  street: string
-  street_number: string
-  operator_id: number
-  operator_name: string
-  authentication_methods: number[]
-  payment_methods: number[]
+  city?: string
+  province?: string
+  postal_code?: string
+  street?: string
+  street_number?: string
+  operator_id?: number
+  operator_name?: string
+  authentication_methods?: number[]
+  payment_methods?: number[]
   points: ChargerPoint[]
   // denormalised for quick filtering
-  charging_modes: number[]
+  charging_modes?: number[]
   connector_interface_ids: number[]
-  connector_names: string[]
+  connector_names?: string[]
   max_power_kw: number
 }
 
@@ -101,14 +101,14 @@ export interface ChargerPoint {
   id: number
   name?: string
   status?: string
-  charging_modes: number[]
+  charging_modes?: number[]
   connectors: ChargerConnector[]
   price?: string | null
   price_details?: string | null
 }
 
 export interface ChargerConnector {
-  id: number
+  id?: number
   interface_id: number
   power_kw?: number
   max_power_kw?: number

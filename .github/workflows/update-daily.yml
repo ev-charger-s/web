@@ -1,0 +1,80 @@
+name: Update Daily Data
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Comma-separated sources to update (bnetza,irve,ndw,beev)'
+        required: false
+        default: 'bnetza,irve,ndw,beev'
+
+concurrency:
+  group: update-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch and process sources
+        env:
+          SOURCES_INPUT: ${{ inputs.sources || 'bnetza,irve,ndw,beev' }}
+        run: |
+          IFS=',' read -ra SOURCES <<< "$SOURCES_INPUT"
+          for raw in "${SOURCES[@]}"; do
+            src="$(echo "$raw" | xargs)"
+            case "$src" in
+              bnetza|irve|ndw|beev)
+                echo "::group::Updating $src"
+                if ! (node "scripts/fetch-$src.mjs" && node "scripts/process-$src.mjs"); then
+                  echo "::warning::Source $src failed — continuing with remaining sources"
+                fi
+                echo "::endgroup::"
+                ;;
+              *)
+                echo "::warning::Ignoring unknown source: $src"
+                ;;
+            esac
+          done
+
+      - name: Commit and push changes
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/bnetza.db.json public/irve.db.json public/ndw.db.json public/beev.db.json public/manifest.json data/bnetza/latest.txt data/irve/latest.txt
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: update daily EV data $(date -u +%Y-%m-%d)"
+            git pull --rebase origin master && git push || (git pull --rebase origin master && git push)
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

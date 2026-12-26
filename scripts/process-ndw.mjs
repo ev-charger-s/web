@@ -9,7 +9,15 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { EXTRA_CONNECTORS, mapConnector, powerKw, hashId } from './lib/ocpi-connectors.mjs'
+import {
+  mapConnector,
+  powerKw,
+  createUniqueIdGenerator,
+  inferChargingModes,
+  isValidCoords,
+  roundCoord,
+  groupStationsByCoords,
+} from './lib/ocpi-connectors.mjs'
 import { writeDbJson } from './lib/json-output.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -21,73 +29,85 @@ const raw = fs.readFileSync(inputFile, 'utf8')
 const locations = JSON.parse(raw)
 console.log(`Locations: ${locations.length}`)
 
-const stations = []
+const genStationId = createUniqueIdGenerator(8)
+const genPointId = createUniqueIdGenerator(8)
+
+const rawStations = []
 let skipped = 0
 
 for (const loc of locations) {
   const lat = parseFloat(loc.coordinates?.latitude)
   const lng = parseFloat(loc.coordinates?.longitude)
-  if (isNaN(lat) || isNaN(lng)) { skipped++; continue }
+  if (!isValidCoords(lat, lng, [2.5, 50.0, 8.0, 54.0])) {
+    skipped++
+    continue
+  }
 
   const evses = loc.evses || []
   const points = []
   const connIfaceIds = new Set()
-  const connNames = new Set()
+  const stationModes = new Set()
   let maxPower = 0
 
-  for (const evse of evses) {
+  for (let idx = 0; idx < evses.length; idx++) {
+    const evse = evses[idx]
     const connectors = []
+    const pointModes = new Set()
     for (const c of (evse.connectors || [])) {
-      const { id: ifaceId, name } = mapConnector(c.standard, c.format)
+      const { id: ifaceId } = mapConnector(c.standard, c.format)
       const kw = powerKw(evse, c)
       connectors.push({
-        id: ifaceId,
         interface_id: ifaceId,
-        power_kw: kw || undefined,
-        max_power_kw: kw || undefined,
+        ...(kw > 0 ? { max_power_kw: kw } : {}),
       })
       if (ifaceId != null) connIfaceIds.add(ifaceId)
-      if (name) connNames.add(name)
+      for (const m of inferChargingModes(ifaceId, kw, c.power_type)) {
+        pointModes.add(m)
+        stationModes.add(m)
+      }
       if (kw > maxPower) maxPower = kw
     }
-    points.push({
-      id: hashId(evse.uid || evse.evse_id || String(Math.random()), 8),
+    const ptKey = evse.uid || evse.evse_id || `${loc.party_id}|${loc.id}|pt-${idx}`
+    const pt = {
+      id: genPointId(ptKey),
       connectors,
-    })
+    }
+    if (pointModes.size > 0) pt.charging_modes = [...pointModes]
+    points.push(pt)
   }
 
-  // Parse address — strip postal code from address if it appears there
   const street = (loc.address || '').trim()
   const streetNumMatch = street.match(/^(\d+[\w-]*)\s+(.+)/)
   const streetName = streetNumMatch ? streetNumMatch[2] : street
-  const streetNum  = streetNumMatch ? streetNumMatch[1] : ''
+  const streetNum = streetNumMatch ? streetNumMatch[1] : ''
 
-  stations.push({
-    id: hashId(loc.party_id + '|' + loc.id, 8),
-    pool_id: hashId(loc.party_id + '|' + loc.id, 8),
+  rawStations.push({
+    id: genStationId(`${loc.party_id}|${loc.id}`),
     source: 'nl',
-    lat,
-    lng,
+    lat: roundCoord(lat),
+    lng: roundCoord(lng),
     city: (loc.city || '').trim(),
     province: (loc.state || '').trim(),
     postal_code: (loc.postal_code || '').trim(),
     street: streetName,
     street_number: streetNum,
-    operator_id: 0,
     operator_name: (loc.operator?.name || '').trim(),
-    payment_methods: [],
     points,
+    charging_modes: [...stationModes],
     connector_interface_ids: [...connIfaceIds],
-    connector_names: [...connNames],
     max_power_kw: Math.round(maxPower * 10) / 10,
   })
 }
 
-console.log(`Processed: ${stations.length}, skipped: ${skipped}`)
+const stations = groupStationsByCoords(rawStations)
+console.log(`Processed: ${rawStations.length}, grouped: ${stations.length}, skipped: ${skipped}`)
 
-writeDbJson(outputDir, 'ndw.db.json', {
-  stations,
-  dictionary: { connector_interface_extra: EXTRA_CONNECTORS },
-  source: 'nl',
-  generated_at: new Date().toISOString(),
-})
+writeDbJson(
+  outputDir,
+  'ndw.db.json',
+  {
+    stations,
+    source: 'nl',
+  },
+  { sourceKey: 'nl' }
+)

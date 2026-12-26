@@ -4,29 +4,36 @@
 // Same ChargerStation format as eipa.db.json, with source: 'fr'
 //
 // IRVE CSV: UTF-8, comma-separated, one row = one PDC (point de charge)
-// Grouping: by id_station_itinerance (station ID)
+// Grouping: by id_station_itinerance, then by exact rounded coordinates
 
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import {
+  createUniqueIdGenerator,
+  inferChargingModes,
+  normalizePowerKw,
+  isValidCoords,
+  roundCoord,
+  groupStationsByCoords,
+} from './lib/ocpi-connectors.mjs'
+import { writeDbJson } from './lib/json-output.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const dataDir = path.join(__dirname, '..', 'data', 'irve')
 const outputDir = path.join(__dirname, '..', 'public')
 
 // --- Connector mapping: IRVE boolean columns → EIPA interface_id ---
-// Negative IDs: new types not present in EIPA dictionary
 const CONNECTOR_COLUMNS = [
-  { col: 'prise_type_2',         id: 17,  name: 'IEC 62196 Type 2' },
-  { col: 'prise_type_combo_ccs', id: 29,  name: 'CCS/Combo 2' },
-  { col: 'prise_type_chademo',   id: 11,  name: 'CHAdeMO' },
-  { col: 'prise_type_ef',        id: -4,  name: 'Type E/F (FR)' },
-  { col: 'prise_type_autre',     id: -5,  name: 'Autre (FR)' },
+  { col: 'prise_type_2',         id: 17, name: 'IEC 62196 Type 2' },
+  { col: 'prise_type_combo_ccs', id: 29, name: 'CCS/Combo 2' },
+  { col: 'prise_type_chademo',   id: 11, name: 'CHAdeMO' },
+  { col: 'prise_type_ef',        id: 7,  name: 'Type E/F (FR)' },
+  { col: 'prise_type_autre',     id: -5, name: 'Autre (FR)' },
 ]
 
 const EXTRA_CONNECTORS = [
-  { id: -4, name: 'TYPE-EF', description: 'Type E/F (French domestic / Schuko)' },
-  { id: -5, name: 'AUTRE',   description: 'Autre type de prise (IRVE)' },
+  { id: -5, name: 'AUTRE', description: 'Autre type de prise (IRVE)' },
 ]
 
 // --- CSV parser (UTF-8, comma separator, RFC 4180 quoting) ---
@@ -50,17 +57,35 @@ function parseCSVLine(line) {
   return fields
 }
 
-// Find latest CSV file
-const latestFile = fs.existsSync(path.join(dataDir, 'latest.txt'))
-  ? fs.readFileSync(path.join(dataDir, 'latest.txt'), 'utf8').trim()
-  : fs.readdirSync(dataDir).find(f => f.endsWith('.csv'))
+// Resolve CSV file path
+const existingDb = path.join(outputDir, 'irve.db.json')
+const latestPath = path.join(dataDir, 'latest.txt')
+let latestFile = fs.existsSync(latestPath)
+  ? fs.readFileSync(latestPath, 'utf8').trim()
+  : ''
 
-if (!latestFile) {
+let csvPath = latestFile ? path.join(dataDir, latestFile) : ''
+
+// When testing with OUTPUT_DIR against a local CSV, fall back to any available CSV if latest.txt points elsewhere
+if ((!csvPath || !fs.existsSync(csvPath)) && process.env.OUTPUT_DIR) {
+  const available = fs.existsSync(dataDir)
+    ? fs.readdirSync(dataDir).filter((f) => f.endsWith('.csv')).sort().reverse()
+    : []
+  if (available.length > 0) {
+    latestFile = available[0]
+    csvPath = path.join(dataDir, latestFile)
+  }
+}
+
+if (!csvPath || !fs.existsSync(csvPath)) {
+  if (!process.env.OUTPUT_DIR && fs.existsSync(existingDb)) {
+    console.log(`CSV not present locally and irve.db.json is already up to date, skipping.`)
+    process.exit(0)
+  }
   console.error('No IRVE CSV found in data/irve/. Run fetch-irve.mjs first.')
   process.exit(1)
 }
 
-const csvPath = path.join(dataDir, latestFile)
 console.log(`Reading: ${latestFile} ...`)
 const content = fs.readFileSync(csvPath, 'utf8')
 const lines = content.split(/\r?\n/)
@@ -68,7 +93,6 @@ const lines = content.split(/\r?\n/)
 const header = parseCSVLine(lines[0])
 console.log(`Columns: ${header.length}, rows: ${lines.length - 1}`)
 
-// Column indices
 function col(name) {
   const i = header.indexOf(name)
   if (i === -1) throw new Error(`Column not found: ${name}`)
@@ -76,30 +100,40 @@ function col(name) {
 }
 
 const COL = {
-  STATION_ID:   col('id_station_itinerance'),
-  STATION_NAME: col('nom_station'),
-  PDC_ID:       col('id_pdc_itinerance'),
-  OPERATOR:     col('nom_operateur'),
-  ADDRESS:      col('adresse_station'),
-  COMMUNE:      col('consolidated_commune'),
-  POSTAL:       col('consolidated_code_postal'),
-  LNG:          col('consolidated_longitude'),
-  LAT:          col('consolidated_latitude'),
-  POWER:        col('puissance_nominale'),
-  GRATUIT:      col('gratuit'),
-  PAIEMENT_CB:  col('paiement_cb'),
+  STATION_ID:     col('id_station_itinerance'),
+  PDC_ID:         col('id_pdc_itinerance'),
+  OPERATOR:       col('nom_operateur'),
+  ADDRESS:        col('adresse_station'),
+  COMMUNE:        col('consolidated_commune'),
+  POSTAL:         col('consolidated_code_postal'),
+  LNG:            col('consolidated_longitude'),
+  LAT:            col('consolidated_latitude'),
+  POWER:          col('puissance_nominale'),
+  GRATUIT:        col('gratuit'),
+  PAIEMENT_CB:    col('paiement_cb'),
   PAIEMENT_AUTRE: col('paiement_autre'),
-  HORAIRES:     col('horaires'),
 }
-// Connector column indices
-const CONN_COLS = CONNECTOR_COLUMNS.map(c => ({ ...c, idx: col(c.col) }))
+const CONN_COLS = CONNECTOR_COLUMNS.map((c) => ({ ...c, idx: col(c.col) }))
 
-console.log('Column indices OK')
+const genStationId = createUniqueIdGenerator(9)
+const genPointId = createUniqueIdGenerator(9)
 
-// Process rows — group PDCs into stations by id_station_itinerance
+const POSTAL_CITY_RE = /\b(\d{4,5})\s+([A-Za-zÀ-ÿ'\-\s]+?)(?:,|\s+France|$)/i
+
+function extractPostalCity(address) {
+  if (!address) return { postal: '', city: '' }
+  const match = address.match(POSTAL_CITY_RE)
+  if (!match) return { postal: '', city: '' }
+  return {
+    postal: match[1].trim(),
+    city: match[2].replace(/[,\s]+$/, '').trim(),
+  }
+}
+
 const stationMap = new Map() // id_station_itinerance → station data
 let skipped = 0
 let pdcCount = 0
+let recoveredCityCount = 0
 
 for (let i = 1; i < lines.length; i++) {
   const line = lines[i].trim()
@@ -108,119 +142,119 @@ for (let i = 1; i < lines.length; i++) {
   const row = parseCSVLine(line)
   if (row.length < 20) continue
 
-  const lngStr = row[COL.LNG]?.trim()
-  const latStr = row[COL.LAT]?.trim()
-  const lng = parseFloat(lngStr)
-  const lat = parseFloat(latStr)
-  if (isNaN(lat) || isNaN(lng)) { skipped++; continue }
+  const lng = parseFloat(row[COL.LNG]?.trim())
+  const lat = parseFloat(row[COL.LAT]?.trim())
+  if (!isValidCoords(lat, lng) || (lat > -5 && lat < 10 && lng > -5 && lng < 10)) {
+    skipped++
+    continue
+  }
 
   const stationId = row[COL.STATION_ID]?.trim()
-  if (!stationId) { skipped++; continue }
+  if (!stationId) {
+    skipped++
+    continue
+  }
 
-  const powerKw = parseFloat(row[COL.POWER]?.trim()) || 0
+  const rawPower = parseFloat(row[COL.POWER]?.trim()) || 0
+  const powerKw = normalizePowerKw(rawPower)
 
-  // Determine connectors for this PDC
   const connectors = CONN_COLS
-    .filter(c => row[c.idx]?.trim().toLowerCase() === 'true')
-    .map(c => ({
-      id: c.id,
+    .filter((c) => row[c.idx]?.trim().toLowerCase() === 'true')
+    .map((c) => ({
       interface_id: c.id,
-      power_kw: powerKw,
-      max_power_kw: powerKw,
+      ...(powerKw > 0 ? { max_power_kw: powerKw } : {}),
     }))
 
-  // Payment methods: 1=free, 2=CB, 32=other
+  const modeSet = new Set()
+  for (const c of connectors) {
+    for (const m of inferChargingModes(c.interface_id, powerKw)) {
+      modeSet.add(m)
+    }
+  }
+  const modes = [...modeSet]
+
+  // Payment methods (EIPA): 1=free, 4=card, 128=online/other
   const paymentSet = new Set()
   if (row[COL.GRATUIT]?.trim().toLowerCase() === 'true') paymentSet.add(1)
-  if (row[COL.PAIEMENT_CB]?.trim().toLowerCase() === 'true') paymentSet.add(2)
-  if (row[COL.PAIEMENT_AUTRE]?.trim().toLowerCase() === 'true') paymentSet.add(32)
+  if (row[COL.PAIEMENT_CB]?.trim().toLowerCase() === 'true') paymentSet.add(4)
+  if (row[COL.PAIEMENT_AUTRE]?.trim().toLowerCase() === 'true') paymentSet.add(128)
 
-  const pdcId = row[COL.PDC_ID]?.trim() || `${stationId}-${i}`
+  const pdcKey = row[COL.PDC_ID]?.trim() || `${stationId}-${i}`
   const point = {
-    id: hashId(pdcId),
+    id: genPointId(pdcKey),
     connectors,
   }
+  if (modes.length > 0) point.charging_modes = modes
 
   pdcCount++
 
   if (!stationMap.has(stationId)) {
-    // Parse address: "street, city" or full string
     const address = row[COL.ADDRESS]?.trim() || ''
-    const commune = row[COL.COMMUNE]?.trim() || ''
-    const postal = row[COL.POSTAL]?.trim() || ''
+    let commune = row[COL.COMMUNE]?.trim() || ''
+    let postal = row[COL.POSTAL]?.trim() || ''
 
-    // Derive street from address (remove postal/city suffix if present)
+    if (!commune || !postal) {
+      const extracted = extractPostalCity(address)
+      if (!commune && extracted.city) {
+        commune = extracted.city
+        recoveredCityCount++
+      }
+      if (!postal && extracted.postal) {
+        postal = extracted.postal
+      }
+    }
+
     let street = address
     let streetNumber = ''
-    // Try to extract street number: leading digits
     const numMatch = street.match(/^(\d+[\w-]*)\s+(.+)/)
-    if (numMatch) { streetNumber = numMatch[1]; street = numMatch[2] }
+    if (numMatch) {
+      streetNumber = numMatch[1]
+      street = numMatch[2]
+    }
 
     stationMap.set(stationId, {
-      id: hashId(stationId),
-      pool_id: hashId(stationId),
+      id: genStationId(stationId),
       source: 'fr',
-      lat,
-      lng,
+      lat: roundCoord(lat),
+      lng: roundCoord(lng),
       city: commune,
-      province: '',
       postal_code: postal,
       street,
       street_number: streetNumber,
-      operator_id: 0,
       operator_name: row[COL.OPERATOR]?.trim() || '',
       payment_methods: [...paymentSet],
       points: [point],
-      connector_interface_ids: [...new Set(connectors.map(c => c.interface_id))],
-      connector_names: [...new Set(
-        connectors.map(c => CONN_COLS.find(cc => cc.id === c.id)?.name).filter(Boolean)
-      )],
+      charging_modes: modes,
+      connector_interface_ids: [...new Set(connectors.map((c) => c.interface_id))],
       max_power_kw: powerKw,
     })
   } else {
     const st = stationMap.get(stationId)
     st.points.push(point)
-    const connIfaceIds = connectors.map(c => c.id)
+    const connIfaceIds = connectors.map((c) => c.interface_id)
     st.connector_interface_ids = [...new Set([...st.connector_interface_ids, ...connIfaceIds])]
-    st.connector_names = [...new Set([
-      ...st.connector_names,
-      ...connectors.map(c => CONN_COLS.find(cc => cc.id === c.id)?.name).filter(Boolean),
-    ])]
+    st.charging_modes = [...new Set([...st.charging_modes, ...modes])]
     st.max_power_kw = Math.max(st.max_power_kw, powerKw)
-    for (const p of paymentSet) st.payment_methods = [...new Set([...st.payment_methods, p])]
+    for (const p of paymentSet) {
+      if (!st.payment_methods.includes(p)) st.payment_methods.push(p)
+    }
   }
 }
 
-const stations = Array.from(stationMap.values())
-console.log(`PDCs processed: ${pdcCount}, skipped: ${skipped}`)
-console.log(`Stations: ${stations.length}`)
+const rawStations = Array.from(stationMap.values())
+const stations = groupStationsByCoords(rawStations)
+console.log(
+  `PDCs processed: ${pdcCount}, skipped: ${skipped}, recovered cities: ${recoveredCityCount}`
+)
+console.log(`Grouped ${rawStations.length} stations → ${stations.length} unique locations`)
 
-// Simple string → numeric hash (FNV-1a 32-bit, always positive)
-function hashId(str) {
-  let h = 0x811c9dc5
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i)
-    h = (h * 0x01000193) >>> 0
-  }
-  // Prefix with 9 to avoid collisions with EIPA/BNetzA IDs
-  return parseInt('9' + (h % 100000000).toString().padStart(8, '0'))
-}
-
-const output = {
-  stations,
-  dictionary: { connector_interface_extra: EXTRA_CONNECTORS },
-  source: 'fr',
-  generated_at: new Date().toISOString(),
-}
-
-fs.mkdirSync(outputDir, { recursive: true })
-const outputFile = path.join(outputDir, 'irve.db.json')
-const json = JSON.stringify(output, (key, val) => {
-  if (val === null) return undefined
-  if (Array.isArray(val) && val.length === 0 && ['charging_modes', 'authentication_methods'].includes(key)) return undefined
-  return val
-})
-fs.writeFileSync(outputFile, json)
-
-const sizeMB = (fs.statSync(outputFile).size / 1024 / 1024).toFixed(2)
-console.log(`Done! Output: ${outputFile} (${sizeMB} MB)`)
+writeDbJson(
+  outputDir,
+  'irve.db.json',
+  {
+    stations,
+    dictionary: { connector_interface_extra: EXTRA_CONNECTORS },
+    source: 'fr',
+  },
+  { sourceKey: 'fr' }
+)

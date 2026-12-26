@@ -9,8 +9,15 @@ import { downloadFile } from './lib/download.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const outputDir = path.join(__dirname, '..', 'data', 'bnetza')
+const latestTxt = path.join(outputDir, 'latest.txt')
+const existingDb = path.join(__dirname, '..', 'public', 'bnetza.db.json')
+const force = process.argv.includes('--force')
 
 fs.mkdirSync(outputDir, { recursive: true })
+
+const previousLatest = fs.existsSync(latestTxt)
+  ? fs.readFileSync(latestTxt, 'utf8').trim()
+  : ''
 
 // BNetzA publishes the file with the date in the filename.
 // We try today and the past 60 days to find the latest available file.
@@ -35,9 +42,14 @@ async function fetchLatest() {
     const filename = path.basename(url)
     const dest = path.join(outputDir, filename)
 
-    if (fs.existsSync(dest)) {
+    if (!force && previousLatest && filename === previousLatest && fs.existsSync(existingDb)) {
+      console.log(`Already up to date (latest.txt: ${filename}), skipping download.`)
+      return filename
+    }
+
+    if (fs.existsSync(dest) && !force) {
       console.log(`Already up to date: ${filename}`)
-      fs.writeFileSync(path.join(outputDir, 'latest.txt'), filename)
+      fs.writeFileSync(latestTxt, filename + '\n')
       return filename
     }
 
@@ -46,12 +58,12 @@ async function fetchLatest() {
       await downloadFile(url, dest)
       console.log(`Downloaded: ${filename}`)
       // Remove old CSV files
-      const old = fs.readdirSync(outputDir).filter(f => f.endsWith('.csv') && f !== filename)
+      const old = fs.readdirSync(outputDir).filter((f) => f.endsWith('.csv') && f !== filename)
       for (const f of old) {
         fs.unlinkSync(path.join(outputDir, f))
         console.log(`Removed old: ${f}`)
       }
-      fs.writeFileSync(path.join(outputDir, 'latest.txt'), filename)
+      fs.writeFileSync(latestTxt, filename + '\n')
       return filename
     } catch (e) {
       console.log(`not found (${e.message})`)
@@ -61,5 +73,5 @@ async function fetchLatest() {
 }
 
 fetchLatest()
-  .then(f => console.log(`Done: ${f}`))
-  .catch(e => { console.error(e.message); process.exit(1) })
+  .then((f) => console.log(`Done: ${f}`))
+  .catch((e) => { console.error(e.message); process.exit(1) })

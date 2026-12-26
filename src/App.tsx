@@ -99,9 +99,12 @@ export default function App() {
   const allTriggeredReady = COUNTRY_SOURCES.every(
     ({ key }) => !loading[key].triggered || loading[key].ready
   )
+  const readyKey = COUNTRY_SOURCES.filter(({ key }) => loading[key].ready)
+    .map(({ key }) => key)
+    .join(',')
   const plReady = loading['pl'].ready
 
-  const { stations, filters, updateFilters, clearFilters } = useStations(plReady, country)
+  const { stations, filters, updateFilters, clearFilters } = useStations(plReady, country, readyKey)
   const { clusters, ready: clusterReady, getClusters, getClusterExpansionZoom } = useCluster(stations, plReady)
 
   // ── Country loader ────────────────────────────────────────────────────────────
@@ -133,12 +136,14 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Fallback: if PL dictionary was already cached, getDictionary() will have it
+  // Keep dictionary synced with merged extra connectors when additional sources finish loading
   useEffect(() => {
-    if (plReady && !dictionary) {
-      setDictionary(getDictionary())
+    if (!plReady) return
+    const latest = getDictionary()
+    if (latest) {
+      setDictionary(latest)
     }
-  }, [plReady, dictionary])
+  }, [plReady, readyKey])
 
   // ── Viewport-triggered lazy loading ──────────────────────────────────────────
 
@@ -176,6 +181,14 @@ export default function App() {
     setStationInUrl(station.id)
   }, [])
 
+  const handleCountryChange = useCallback((nextCountry: CountryFilter) => {
+    setCountry(nextCountry)
+    if (nextCountry !== 'all' && !triggeredRef.current.has(nextCountry)) {
+      triggeredRef.current.add(nextCountry)
+      startLoader(nextCountry)
+    }
+  }, [startLoader])
+
   const handleClosePanel = useCallback(() => {
     setSelectedStation(null)
     setStationInUrl(null)
@@ -201,7 +214,7 @@ export default function App() {
     : null
 
   const switchLang = () => {
-    const langs = ['pl', 'en', 'de', 'fr', 'nl']
+    const langs = ['pl', 'en', 'de', 'fr']
     const next = langs[(langs.indexOf(i18n.language) + 1) % langs.length]
     i18n.changeLanguage(next)
     localStorage.setItem('lang', next)
@@ -300,7 +313,7 @@ export default function App() {
           onClick={switchLang}
           className="text-xs px-2 py-1 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
-          {i18n.language === 'pl' ? t('lang_en') : i18n.language === 'en' ? t('lang_de') : i18n.language === 'de' ? t('lang_fr') : i18n.language === 'fr' ? t('lang_nl') : t('lang_pl')}
+          {i18n.language === 'pl' ? t('lang_en') : i18n.language === 'en' ? t('lang_de') : i18n.language === 'de' ? t('lang_fr') : t('lang_pl')}
         </button>
         <SupportButton />
         <button
@@ -331,7 +344,7 @@ export default function App() {
             onClear={clearFilters}
             stationCount={stations.length}
             country={country}
-            onCountryChange={setCountry}
+            onCountryChange={handleCountryChange}
           />
         </aside>
 
@@ -362,8 +375,9 @@ export default function App() {
               flyZoom={flyTo?.zoom}
               onViewChange={handleViewChange}
               onClusterClick={(clusterId, lat, lng) => {
-                const expansionZoom = getClusterExpansionZoom(clusterId)
-                setFlyTo({ lat, lng, zoom: expansionZoom })
+                getClusterExpansionZoom(clusterId).then((expansionZoom) => {
+                  setFlyTo({ lat, lng, zoom: expansionZoom })
+                })
               }}
               onStationClick={handleStationClick}
             />

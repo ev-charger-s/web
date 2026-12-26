@@ -82,11 +82,11 @@ export default function StationPanel({ station, dictionary, onClose }: Props) {
         </section>
 
         {/* Auth methods */}
-        {station.authentication_methods.length > 0 && (
+        {(station.authentication_methods?.length ?? 0) > 0 && (
           <section>
             <Label>{t('auth_methods')}</Label>
             <div className="flex flex-wrap gap-1">
-              {station.authentication_methods.map((id) => (
+              {station.authentication_methods!.map((id) => (
                 <Badge key={id}>{getAuthMethod(id)}</Badge>
               ))}
             </div>
@@ -94,11 +94,11 @@ export default function StationPanel({ station, dictionary, onClose }: Props) {
         )}
 
         {/* Payment methods */}
-        {station.payment_methods.length > 0 && (
+        {(station.payment_methods?.length ?? 0) > 0 && (
           <section>
             <Label>{t('payment_methods')}</Label>
             <div className="flex flex-wrap gap-1">
-              {station.payment_methods.map((id) => (
+              {station.payment_methods!.map((id) => (
                 <Badge key={id} color="blue">{getPaymentMethod(id)}</Badge>
               ))}
             </div>
@@ -110,34 +110,40 @@ export default function StationPanel({ station, dictionary, onClose }: Props) {
           <Label>{t('points')} ({station.points.length})</Label>
           <div className="flex flex-col gap-3 mt-1">
             {station.points.map((point, i) => (
-              <div key={point.id} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+              <div key={`${point.id}-${i}`} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
                 <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">
                   {point.name || `Punkt ${i + 1}`}
                   {point.status && (
                     <span className={`ml-2 px-1.5 py-0.5 rounded-full text-xs ${
                       point.status === 'AVAILABLE'
-                        ? 'bg-green-100 text-green-700'
+                        ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
                         : point.status === 'OCCUPIED'
-                        ? 'bg-orange-100 text-orange-700'
-                        : 'bg-gray-100 text-gray-500'
+                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300'
+                        : point.status === 'OUT_OF_ORDER'
+                        ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                        : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300'
                     }`}>
                       {point.status === 'AVAILABLE' ? t('status_available') :
                        point.status === 'OCCUPIED' ? t('status_occupied') :
+                       point.status === 'OUT_OF_ORDER' ? t('status_out_of_order') :
                        t('status_unknown')}
                     </span>
                   )}
                 </div>
 
                 {/* Connectors */}
-                {point.connectors.map((conn, j) => (
-                  <div key={j} className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-2 mb-1">
-                    <span className="text-green-600">⚡</span>
-                    <span>{getConnectorName(conn.interface_id)}</span>
-                    {conn.max_power_kw && (
-                      <span className="text-xs text-gray-500">({conn.max_power_kw} kW)</span>
-                    )}
-                  </div>
-                ))}
+                {point.connectors.map((conn, j) => {
+                  const power = conn.max_power_kw ?? conn.power_kw
+                  return (
+                    <div key={j} className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-2 mb-1">
+                      <span className="text-green-600">⚡</span>
+                      <span>{getConnectorName(conn.interface_id)}</span>
+                      {power != null && power > 0 && (
+                        <span className="text-xs text-gray-500">({power} kW)</span>
+                      )}
+                    </div>
+                  )
+                })}
 
                 {/* Charging modes */}
                 {(point.charging_modes?.length ?? 0) > 0 && (
@@ -151,9 +157,9 @@ export default function StationPanel({ station, dictionary, onClose }: Props) {
                 )}
 
                 {/* Price */}
-                {point.price_details && (
+                {(point.price_details || point.price) && (
                   <div className="text-xs text-gray-500 dark:text-gray-400 mt-2 italic">
-                    {point.price_details}
+                    {point.price_details || point.price}
                   </div>
                 )}
               </div>

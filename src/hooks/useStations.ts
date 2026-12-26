@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { getAllStations, queryStations, type DexieStation, type FilterParams, type CountryFilter } from '../db/dexie'
 
-export function useStations(dataLoaded: boolean, country: CountryFilter = 'all') {
+export function useStations(dataLoaded: boolean, country: CountryFilter = 'all', readyKey: string = '') {
   const [stations, setStations] = useState<DexieStation[]>([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState<FilterParams>({})
@@ -12,29 +12,33 @@ export function useStations(dataLoaded: boolean, country: CountryFilter = 'all')
       !f.query &&
       (!f.charging_modes || f.charging_modes.length === 0) &&
       (!f.connector_interface_ids || f.connector_interface_ids.length === 0) &&
-      f.min_power_kw === undefined
+      f.min_power_kw === undefined &&
+      f.max_power_kw === undefined
 
     if (isEmpty) {
-      const all = await getAllStations(c)
-      setStations(all)
-    } else {
-      const results = await queryStations(f, c)
-      setStations(results)
+      return getAllStations(c)
     }
+    return queryStations(f, c)
   }, [])
 
   useEffect(() => {
     if (!dataLoaded) return
-    setLoading(true)
+    let cancelled = false
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(async () => {
-      await applyFilters(filters, country)
-      setLoading(false)
+      setLoading(true)
+      try {
+        const results = await applyFilters(filters, country)
+        if (!cancelled) setStations(results)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
     }, 300)
     return () => {
+      cancelled = true
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-  }, [filters, applyFilters, dataLoaded, country])
+  }, [filters, applyFilters, dataLoaded, country, readyKey])
 
   const updateFilters = useCallback((partial: Partial<FilterParams>) => {
     setFilters((prev) => ({ ...prev, ...partial }))

@@ -7,6 +7,6 @@ export default defineConfig({
     base: '/',
     plugins: [react(), tailwindcss()],
     server: {
-        allowedHosts: ['localhost-vite.mobulum.xyz', 'chargers.mobulum.com', ' ev-charger-s.github.io'],
+        allowedHosts: ['localhost-vite.mobulum.xyz', 'chargers.mobulum.com', 'ev-charger-s.github.io'],
     },
 })

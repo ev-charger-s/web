@@ -54,11 +54,11 @@ node scripts/update.mjs --help   # pełna lista flag
 
 | Kraj | Rejestr | Plik | Aktualizacja | Uwagi |
 |---|---|---|---|---|
-| 🇵🇱 Polska | [EIPA — Ewidencja Infrastruktury Paliw Alternatywnych](https://eipa.udt.gov.pl) | `public/eipa.db.json` | Co godzinę (GH Action) | API OCPI; token wymagany; ~5 700 stacji |
-| 🇩🇪 Niemcy | [BNetzA Ladesäulenregister](https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/) | `public/bnetza.db.json` | 1× dziennie (GH Action) | CSV bulk; darmowy, bez rejestracji; ~71 000 lokalizacji |
-| 🇫🇷 Francja | [Base nationale des IRVE](https://www.data.gouv.fr/fr/datasets/fichier-consolide-des-bornes-de-recharge-pour-vehicules-electriques/) | `public/irve.db.json` | 1× dziennie (GH Action) | CSV bulk; darmowy, CC BY, bez klucza; ~62 700 lokalizacji (216k PDC) |
-| 🇳🇱 Holandia | [NDW — Nationaal Dataportaal Wegverkeer](https://opendata.ndw.nu) | `public/ndw.db.json` | 1× dziennie (GH Action) | OCPI 2.x JSON GZ; darmowy, bez rejestracji; ~89 400 lokalizacji (225k złącz) |
-| 🇧🇪 Belgia | [road.io via transportdata.be NAP ITS](https://www.transportdata.be/en/dataset/road-public-charging-network) | `public/beev.db.json` | 1× dziennie (GH Action) | OCPI 2.2.1 JSON; darmowy, bez rejestracji; ~2 829 stacji |
+| 🇵🇱 Polska | [EIPA — Ewidencja Infrastruktury Paliw Alternatywnych](https://eipa.udt.gov.pl) | `public/eipa.db.json` | Co 6 godzin (GH Action) | API OCPI + dane dynamiczne (statusy/ceny); token wymagany; ~6 050 lokalizacji |
+| 🇩🇪 Niemcy | [BNetzA Ladesäulenregister](https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/) | `public/bnetza.db.json` | 1× dziennie (GH Action) | CSV bulk; darmowy, bez rejestracji; ~76 000 lokalizacji |
+| 🇫🇷 Francja | [Base nationale des IRVE](https://www.data.gouv.fr/fr/datasets/fichier-consolide-des-bornes-de-recharge-pour-vehicules-electriques/) | `public/irve.db.json` | 1× dziennie (GH Action) | CSV bulk; darmowy, CC BY, bez klucza; ~37–60k lokalizacji (po grupowaniu) |
+| 🇳🇱 Holandia | [NDW — Nationaal Dataportaal Wegverkeer](https://opendata.ndw.nu) | `public/ndw.db.json` | 1× dziennie (GH Action) | OCPI 2.x JSON GZ; darmowy, bez rejestracji; ~61–76k lokalizacji (po grupowaniu) |
+| 🇧🇪 Belgia | [road.io via transportdata.be NAP ITS](https://www.transportdata.be/en/dataset/road-public-charging-network) | `public/beev.db.json` | 1× dziennie (GH Action) | OCPI 2.2.1 JSON; darmowy, bez rejestracji; ~2 400–3 100 lokalizacji |
 
 ### Kandydaci do integracji
 
@@ -100,6 +100,7 @@ public/
   irve.db.json         # IRVE — generowany przez scripts/process-irve.mjs
   ndw.db.json          # NDW — generowany przez scripts/process-ndw.mjs
   beev.db.json         # BEEV — generowany przez scripts/process-beev.mjs
+  manifest.json        # Znaczniki czasu generated_at dla cache IndexedDB
 data/
   station.json / pool.json / point.json / operator.json / dictionary.json  # EIPA raw
   bnetza/              # BNetzA CSV (gitignored) + latest.txt
@@ -161,14 +162,12 @@ Wymagane zmiany (5 plików):
 2. `src/db/dexie.ts` — nowa tabela Dexie + wywołanie `loadCountrySource()`
 3. `src/db/sources.ts` — nowy wpis w `COUNTRY_SOURCES`
 4. `src/i18n/index.ts` — klucze `source_<kraj>` i `loading_import_<kraj>` (PL/EN/DE/FR)
-5. `.github/workflows/update-<kraj>.yml` — GH Action (cron)
+5. `.github/workflows/update-daily.yml` — dodać źródło do listy dziennych aktualizacji
 
 ## GitHub Actions
 
 | Workflow | Cron | Źródło | Commit |
 |---|---|---|---|
-| `update-eipa.yml` | Co godzinę | EIPA API | `public/eipa.db.json` |
-| `update-bnetza.yml` | 03:30 UTC | BNetzA CSV | `public/bnetza.db.json` |
-| `update-irve.yml` | 03:45 UTC | IRVE CSV (data.gouv.fr) | `public/irve.db.json` |
-| `update-ndw.yml` | 04:00 UTC | NDW OCPI JSON GZ (opendata.ndw.nu) | `public/ndw.db.json` |
-| `update-beev.yml` | 04:15 UTC | BEEV OCPI JSON (road.io via transportdata.be) | `public/beev.db.json` |
+| `update-eipa.yml` | Co 6 godzin (`54 */6 * * *`) | EIPA API + `dynamic.json` | `data/`, `public/eipa.db.json`, `public/manifest.json` (tylko przy zmianie danych) |
+| `update-daily.yml` | 03:30 UTC (`30 3 * * *`) | BNetzA, IRVE, NDW, BEEV | `public/*.db.json`, `public/manifest.json`, `data/*/latest.txt` (tylko przy zmianie danych) |
+| `deploy.yml` | push na `master` / `workflow_call` | Lint, Test, Build + GH Pages | Deploy `dist/` |
