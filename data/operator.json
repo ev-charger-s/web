@@ -248,7 +248,6 @@
 {"id":1615,"name":"ChargeIn CPO","code":"PL-FEH","phone":"+48519407813","email":"biuro@chargein.com","website":"http:\/\/www.chargein.com","short_name":"ChargeIn","type":1,"country":"pl"},
 {"id":1617,"name":"Miejskie Przedsi\u0119biorstwo Gospodarki Komunalnej Kro\u015bnie\u0144ski Holding Komunalny Sp. z o.o.","code":"PL-KBW","phone":"+48-13-474-84-00","email":"poczta@khk.krosno.pl","website":"http:\/\/www.ekrosno.pl","short_name":"Kro\u015bnie\u0144ski Holding Komunalny Sp. z o.o.","type":1,"country":"pl"},
 {"id":1618,"name":"Miasto Grajewo","code":"PL-8MN","phone":"+48862730800","email":"sekretariat@um.grajewo.pl","website":"http:\/\/www.grajewo.pl","type":1,"country":"pl"},
-{"id":1619,"name":"TotalEnergies Marketing Polska Sp. z o.o.","code":"PL-7JN","phone":"+48224819480","email":"charger@totalenergies.com","website":"https:\/\/totalenergies.pl\/totalenergies-charger","short_name":"TotalEnergies Polska","type":1,"country":"pl"},
 {"id":1620,"name":"D\u0105browscy Sp. z o.o.","code":"PL-5U9","phone":"+48-32-276-1986","email":"biuro@dabrowscy.pl","website":"http:\/\/www.dabrowscy.pl","type":1,"country":"pl"},
 {"id":1622,"name":"INTER-CAR SILESIA Sp. z o.o.","code":"PL-DHF","phone":"+48328882000","website":"http:\/\/www.intercar.com.pl","short_name":"INTERCAR","type":1,"country":"pl"},
 {"id":1624,"name":"EFEKTYWNY KONCEPT SP\u00d3\u0141KA Z OGRANICZON\u0104 ODPOWIEDZIALNO\u015aCI\u0104","code":"PL-NAW","phone":"+48338734080","email":"recepcja@hotelmj.pl","type":1,"country":"pl"},
@@ -516,4 +515,5 @@
 {"id":2100,"name":"WIELOSPECJALISTYCZNY ZESP\u00d3\u0141 OPIEKI ZDROWOTNEJ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","code":"PL-KZC","phone":"+48757380000","email":"sekretariat@szpitalboleslawiec.pl","website":"https:\/\/szpitalboleslawiec.pl\/","short_name":"WIELOSPECJALISTYCZNY ZOZ \u201eBOLES\u0141AWIEC-ZGORZELEC\"","type":1,"country":"pl"},
 {"id":2102,"name":"MQ ENERGY SP\u00d3\u0141KA Z OGRANICZON\u0104 ODPOWIEDZIALNO\u015aCI\u0104","code":"PL-XFC","phone":"+48-518-496-222","email":"info@mq.energy","short_name":"MQ ENERGY SP. Z O.O.","type":3,"country":"pl"},
 {"id":2103,"name":"OVERCOME Sp. z o.o.","code":"PL-QBW","phone":"+48222907992","email":"support@elo.city","type":1,"country":"pl"},
-{"id":2105,"name":"Octopark sp. z o.o.","code":"PL-S43","phone":"+48723743000","email":"contact@octopark.net","website":"https:\/\/octopark.net","short_name":"Octopark","type":1,"country":"pl"}], "generated":"2026-12-30T08:25:03+01:00"}
+{"id":2105,"name":"Octopark sp. z o.o.","code":"PL-S43","phone":"+48723743000","email":"contact@octopark.net","website":"https:\/\/octopark.net","short_name":"Octopark","type":1,"country":"pl"},
+{"id":2106,"name":"MCSI FILMS S.A.","code":"PL-2J9","phone":"+48504838676","email":"contact@BeReady2GO.eu","website":"http:\/\/BeReady2GO.eu","short_name":"BeReady","type":3,"country":"pl"}], "generated":"2026-12-30T20:55:04+01:00"}
