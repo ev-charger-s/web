@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Privacy Policy — EV Chargers</title>
+    <meta
+      name="description"
+      content="Privacy policy for EV Chargers (com.mobulum.evchargers) for Android, Android Auto, and chargers.mobulum.com."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://chargers.mobulum.com/privacy.html" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --code-bg: #f1f5f9;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f172a;
+          --surface: #1e293b;
+          --border: #334155;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --accent: #60a5fa;
+          --code-bg: #0b1120;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+        background-color: var(--bg);
+        color: var(--text);
+        padding: 2rem 1rem 3rem;
+      }
+
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+      }
+
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .brand {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .lang-link {
+        font-size: 0.875rem;
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .lang-link:hover {
+        text-decoration: underline;
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.75rem;
+        line-height: 1.25;
+      }
+
+      h2 {
+        margin: 1.75rem 0 0.75rem;
+        font-size: 1.2rem;
+        line-height: 1.3;
+      }
+
+      .meta {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      p,
+      li {
+        color: var(--text);
+      }
+
+      ul {
+        padding-left: 1.25rem;
+      }
+
+      li + li {
+        margin-top: 0.55rem;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        background-color: var(--code-bg);
+        padding: 0.15rem 0.4rem;
+        border-radius: 6px;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 2.25rem 0;
+      }
+
+      footer {
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 1.35rem;
+          border-radius: 12px;
+        }
+
+        h1 {
+          font-size: 1.45rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <div class="brand-row">
+          <span class="brand">Mobulum · EV Chargers</span>
+          <a class="lang-link" href="#pl">Wersja polska ↓</a>
+        </div>
+        <h1>Privacy Policy — EV Chargers</h1>
+        <p class="meta">
+          App: <strong>EV Chargers</strong> (<code>com.mobulum.evchargers</code>, Android &amp; Android Auto) ·
+          Web: <a href="https://chargers.mobulum.com/">chargers.mobulum.com</a> ·
+          Developer: <strong>Mobulum</strong> ·
+          Last updated: <time datetime="2026-12-31">2026-12-31</time>
+        </p>
+      </header>
+
+      <section aria-labelledby="en-summary">
+        <h2 id="en-summary">Summary</h2>
+        <p>
+          EV Chargers is designed with privacy first. The application works without user accounts,
+          keeps your location strictly on your device, and contains no advertising, analytics, or tracking SDKs.
+        </p>
+        <ul>
+          <li>
+            <strong>No account required.</strong> The app does not ask for your name, email address,
+            login, or any personal identifiers.
+          </li>
+          <li>
+            <strong>Location stays on device (<code>ACCESS_FINE_LOCATION</code> / <code>ACCESS_COARSE_LOCATION</code>).</strong>
+            GPS coordinates are used strictly on-device while the app is in the foreground or during an active
+            Android Auto session to find nearby EV charging stations and sort results by distance.
+            Your location is never stored remotely or sent to Mobulum servers or third parties.
+            Background location permission (<code>ACCESS_BACKGROUND_LOCATION</code>) is not requested.
+          </li>
+          <li>
+            <strong>Offline-first country packs.</strong> Country SQLite charging station databases are
+            downloaded over HTTPS from <code>chargers.mobulum.com</code> (hosted on GitHub Pages)
+            with no personal identifiers attached.
+          </li>
+          <li>
+            <strong>Optional live availability.</strong> When viewing stations that support live status feeds
+            (for example, Poland / EIPA), only public station point IDs are sent to
+            <code>api.chargers.mobulum.com</code>. No GPS coordinates or user identifiers are included in these requests.
+          </li>
+          <li>
+            <strong>No ads, no analytics, no trackers.</strong> The app contains zero advertising SDKs,
+            analytics libraries, behavioral profiling, or third-party trackers.
+          </li>
+        </ul>
+
+        <h2>Data Retention &amp; Deletion</h2>
+        <p>
+          All downloaded country databases and app preferences remain stored locally on your device.
+          Because no user account or server-side personal profile exists, you can delete all app data
+          at any time by clearing the app's storage in Android settings or uninstalling EV Chargers.
+        </p>
+
+        <h2>Contact &amp; Source Code</h2>
+        <p>
+          If you have any questions about this privacy policy, please contact
+          <a href="mailto:partnership@mobulum.com">partnership@mobulum.com</a>.
+          The Android app source code is available at
+          <a href="https://github.com/ev-charger-s/android" rel="noopener noreferrer">github.com/ev-charger-s/android</a>.
+        </p>
+      </section>
+
+      <hr />
+
+      <section id="pl" lang="pl" aria-labelledby="pl-heading">
+        <h2 id="pl-heading">Polityka prywatności — EV Chargers (PL)</h2>
+        <p>
+          Aplikacja <strong>EV Chargers</strong> (<code>com.mobulum.evchargers</code> na Androida i Android Auto)
+          oraz mapa internetowa <a href="https://chargers.mobulum.com/">chargers.mobulum.com</a> działają
+          zgodnie z zasadą privacy-first.
+        </p>
+        <ul>
+          <li>
+            <strong>Brak konta.</strong> Aplikacja nie wymaga rejestracji, logowania, imienia, adresu e-mail
+            ani innych danych osobowych.
+          </li>
+          <li>
+            <strong>Lokalizacja pozostaje na urządzeniu (<code>ACCESS_FINE_LOCATION</code> / <code>ACCESS_COARSE_LOCATION</code>).</strong>
+            Współrzędne GPS są wykorzystywane wyłącznie lokalnie, gdy aplikacja działa na pierwszym planie
+            lub podczas aktywnej sesji Android Auto, aby wyszukać pobliskie stacje ładowania i posortować je
+            według odległości. Lokalizacja nigdy nie jest wysyłana na serwery Mobulum ani do podmiotów trzecich.
+            Uprawnienie do lokalizacji w tle (<code>ACCESS_BACKGROUND_LOCATION</code>) nie jest żądane.
+          </li>
+          <li>
+            <strong>Paczki offline.</strong> Krajowe bazy danych SQLite ze stacjami ładowania są pobierane
+            przez HTTPS z <code>chargers.mobulum.com</code> (GitHub Pages) bez żadnych identyfikatorów użytkownika.
+          </li>
+          <li>
+            <strong>Opcjonalna dostępność na żywo.</strong> Przy podglądzie stacji obsługujących status na żywo
+            (np. Polska / EIPA) do <code>api.chargers.mobulum.com</code> wysyłane są wyłącznie publiczne
+            identyfikatory punktów ładowania — bez lokalizacji GPS i bez danych użytkownika.
+          </li>
+          <li>
+            <strong>Brak reklam, analityki i trackerów.</strong> Aplikacja nie zawiera żadnych SDK reklamowych,
+            analitycznych ani śledzących.
+          </li>
+        </ul>
+
+        <p>
+          Wszystkie pobrane bazy i ustawienia są przechowywane lokalnie na urządzeniu i można je w każdej chwili
+          usunąć, czyszcząc dane aplikacji w ustawieniach systemu Android lub odinstalowując aplikację.
+        </p>
+        <p>
+          Kontakt: <a href="mailto:partnership@mobulum.com">partnership@mobulum.com</a> ·
+          Kod źródłowy:
+          <a href="https://github.com/ev-charger-s/android" rel="noopener noreferrer">github.com/ev-charger-s/android</a>.
+        </p>
+      </section>
+
+      <footer>
+        <a href="https://chargers.mobulum.com/">← Back to EV Chargers map</a>
+        <span>© 2026 Mobulum</span>
+      </footer>
+    </main>
+  </body>
+</html>
