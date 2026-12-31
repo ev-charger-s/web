@@ -38,3 +38,6 @@ data/ndw/*.json
 
 # BEEV raw JSON files (large, fetched by CI)
 data/beev/*.json
+
+# OpenChargeMap raw JSON files (fetched by CI)
+data/ocm/*.json

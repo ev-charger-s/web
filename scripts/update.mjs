@@ -60,6 +60,12 @@ const SOURCES = {
     fetch: 'fetch-beev.mjs',
     process: 'process-beev.mjs',
   },
+  ocm: {
+    label: '🇪🇺 OpenChargeMap (Rest of Europe)',
+    fetch: 'fetch-ocm.mjs',
+    process: 'process-ocm.mjs',
+    note: 'Requires OCM_API_KEY env var. Automatically excludes PL, DE, FR, NL, BE.',
+  },
 }
 
 // ── Argument parsing ──────────────────────────────────────────────────────────
@@ -77,6 +83,7 @@ Flags:
   --irve      🇫🇷 France (IRVE)
   --ndw       🇳🇱 Netherlands (NDW)
   --beev      🇧🇪 Belgium (BEEV / road.io)
+  --ocm       🇪🇺 OpenChargeMap (rest of Europe, requires OCM_API_KEY)
   --help      Show this help
 
 Multiple flags can be combined: --bnetza --irve --ndw

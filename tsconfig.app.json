@@ -23,5 +23,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  "exclude": ["src/test/etl.test.ts"]
+  "exclude": ["src/test/etl.test.ts", "src/test/sqlite-builder.test.ts"]
 }

@@ -17,6 +17,8 @@
     "update:irve": "node scripts/update.mjs --irve",
     "update:ndw": "node scripts/update.mjs --ndw",
     "update:beev": "node scripts/update.mjs --beev",
+    "update:ocm": "node scripts/update.mjs --ocm",
+    "build:sqlite": "node scripts/build-sqlite.mjs",
     "process-eipa": "node scripts/process-eipa.mjs"
   },
   "dependencies": {
